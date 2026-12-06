@@ -49,9 +49,7 @@ def lightning_bolts(engine: "Physics2D", source: "PhysicsEntity") -> None:
         if vel_magnitude > 0
         else source.center
         + source.velocity
-        + VectorF.random_offset_vector(
-            (vel_magnitude) + source.radius + (40 if vel_magnitude == 0 else 0)
-        )
+        + VectorF.random_offset_vector((vel_magnitude + source.radius))
     )
 
     l1 = Lightning(
@@ -83,3 +81,4 @@ def lightning_bolts(engine: "Physics2D", source: "PhysicsEntity") -> None:
     pieces.append(c1)
 
     engine.scenario.bg_shapes[0:0] = pieces
+    #
