@@ -1,10 +1,14 @@
+from random import random
 from typing import TYPE_CHECKING
 
 from model.base import VectorF
 from model.theme import RGB, Theme
 from physics2d.entities.equipment.thruster import Thruster
 from physics2d.shape.base import Shape
+from physics2d.shape.model.shared import TransitionType
+from physics2d.shape.particle.circular_particle import CircularParticle
 from physics2d.shape.particle.lightning import Lightning
+from utils import random_offset
 
 if TYPE_CHECKING:
     from physics2d.entities.base import PhysicsEntity
@@ -37,14 +41,17 @@ def lightning_bolts(engine: "Physics2D", source: "PhysicsEntity") -> None:
 
     vel_magnitude = abs(source.velocity) * 4
 
-    _initial_color = RGB(255, 220, 200, 1)
-    _ending_color = RGB(0, 0, 100, 1)
+    _initial_color = RGB(255, 220, 200)
+    _ending_color = RGB(0, 0, 100)
 
-    _random_magnitude = (vel_magnitude) + source.radius + (40 if vel_magnitude == 0 else 0)
     _end_point = (
-        source.center + source.velocity + VectorF.random_offset_vector(_random_magnitude)
+        source.center - (4 + 4 * random()) * source.velocity.rotate_2d(0.5 * random_offset())
         if vel_magnitude > 0
-        else source.center + source.velocity + VectorF.random_offset_vector(_random_magnitude)
+        else source.center
+        + source.velocity
+        + VectorF.random_offset_vector(
+            (vel_magnitude) + source.radius + (40 if vel_magnitude == 0 else 0)
+        )
     )
 
     l1 = Lightning(
@@ -61,5 +68,18 @@ def lightning_bolts(engine: "Physics2D", source: "PhysicsEntity") -> None:
         final_thickness=0.001,
     )
     pieces.append(l1)
+
+    c1 = CircularParticle(
+        engine=engine,
+        origin=source,
+        size=0.03 * vel_magnitude,
+        life_time=15,
+        size_change_type=TransitionType.LINEAR_DECREASE,
+        initial_color=_initial_color,
+        ending_color=_ending_color.copy(opacity=0),
+        floating_multi=0.3,
+        initial_velocity=0.25 * source.velocity.rotate_2d(4 * random_offset()),
+    )
+    pieces.append(c1)
 
     engine.scenario.bg_shapes[0:0] = pieces
