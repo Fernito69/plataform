@@ -45,11 +45,9 @@ def lightning_bolts(engine: "Physics2D", source: "PhysicsEntity") -> None:
     _ending_color = RGB(0, 0, 100)
 
     _end_point = (
-        source.center - (4 + 4 * random()) * source.velocity.rotate_2d(0.5 * random_offset())
+        source.center - (3 + 3 * random()) * source.velocity.rotate_2d(0.5 * random_offset())
         if vel_magnitude > 0
-        else source.center
-        + source.velocity
-        + VectorF.random_offset_vector((vel_magnitude + source.radius))
+        else source.center + VectorF.random_offset_vector(30)
     )
 
     l1 = Lightning(
