@@ -54,6 +54,8 @@ _MIN_PLAYER_DISTANCE_TO_SCREEN_BORDER = 20
 _GRADIENT_EXPONENT = 0.7
 _SPEED_DEFORMATION_FACTOR = 0.03
 
+_NO_FUEL_DECELERATION = 0.08
+
 
 class PlayerBlob(PhysicsEntity, Player):
     _thrusters: list[Thruster]
@@ -248,7 +250,7 @@ class PlayerBlob(PhysicsEntity, Player):
         return self.get_curr_thruster().accel
 
     def _get_decel(self) -> float:
-        return self.get_curr_thruster().decel
+        return self.get_curr_thruster().decel if self._has_fuel() else _NO_FUEL_DECELERATION
 
     def _decelerate_if_not_thrusting(self) -> None:
         _decel_amount = self._get_decel()
