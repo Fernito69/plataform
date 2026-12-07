@@ -41,8 +41,6 @@ class Arrow(Shape):
             angle=angle,
             initial_angular_velocity=initial_angular_velocity,
         )
-
-        # TODO: implement multiple lines!!!
         self._type = type
         self.angle = angle
         self.angular_velocity = initial_angular_velocity

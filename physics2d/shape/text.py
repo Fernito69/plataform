@@ -124,11 +124,13 @@ class Text(Shape):
 
         for char_idx, char in enumerate(text):
             if _char_vertex_compendium.get(char, None) is not None:
-                shapes += self._vertices_to_lines(
-                    _char_vertex_compendium[char],
-                    char_idx,
-                    offset_by_char_height,
-                    extra_offset,
+                shapes.extend(
+                    self._vertices_to_lines(
+                        _char_vertex_compendium[char],
+                        char_idx,
+                        offset_by_char_height,
+                        extra_offset,
+                    )
                 )
 
         return shapes
@@ -143,18 +145,20 @@ class Text(Shape):
         shapes: list["Shape"] = []
 
         for char_vertices in list_of_char_vertices:
-            shapes += [
-                self._generate_char_trace(
-                    (
-                        vertex,
-                        char_vertices[vertex_idx + 1],
-                    ),
-                    char_idx,
-                    offset_by_char_height,
-                    extra_offset,
-                )
-                for vertex_idx, vertex in enumerate(char_vertices[:-1])
-            ]
+            shapes.extend(
+                [
+                    self._generate_char_trace(
+                        (
+                            vertex,
+                            char_vertices[vertex_idx + 1],
+                        ),
+                        char_idx,
+                        offset_by_char_height,
+                        extra_offset,
+                    )
+                    for vertex_idx, vertex in enumerate(char_vertices[:-1])
+                ]
+            )
         return shapes
 
     def _generate_char_trace(
