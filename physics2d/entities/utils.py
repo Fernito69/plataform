@@ -222,7 +222,7 @@ def apply_status_bar_to_screen(
         data[health_bar.y][x] = _new_pixel
 
     if title:
-        for x_idx, char in enumerate(title):
+        for x_idx, title_char in enumerate(title):
             x = health_bar.x_start - (len(title) - x_idx) - 1
 
             if x < 0 or x > len(data[health_bar.y]) - 1:
@@ -233,7 +233,7 @@ def apply_status_bar_to_screen(
             _bg_color = extract_bg_color_from_string(char)
 
             data[health_bar.y][x] = colored(
-                char,
+                title_char,
                 color=_STATUS_BAR_TITLE_COLOR,
                 bg_color=_color.get_gradient(_bg_color),
             )
