@@ -238,9 +238,9 @@ def get_perpendicular_slope(point1: PointF, point2: PointF) -> Slope:
         else -0
         if m == "-Inf"
         else "+Inf"
-        if m == 0
-        else "-Inf"
         if m == -0
+        else "-Inf"
+        if m == 0
         else -1 / m
     )
 
