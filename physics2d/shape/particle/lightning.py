@@ -8,7 +8,7 @@ from physics2d.model.shared import BoundingBox, RenderInfo
 from physics2d.shape.line import Line
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
-from utils import get_gradient, get_normal_unit_vector_from_line, random_offset
+from utils import get_normal_unit_vector_from_line, lerp, random_offset
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -179,7 +179,7 @@ class Lightning(Particle, Line):
             if not self.final_thickness or self.final_thickness > self.thickness:
                 return self.thickness
             _factor = idx / (len(self.segments) or 1)
-            return get_gradient(
+            return lerp(
                 self.thickness,
                 self.final_thickness,
                 _factor,
@@ -238,7 +238,7 @@ class Lightning(Particle, Line):
                 if self.ending_color_fade_type == TransitionType.LINEAR_DECREASE
                 else 1 - self.life_time / self._original_life_time
             )
-            self.theme.color = self.initial_color.get_gradient(self.ending_color, factor)
+            self.theme.color = self.initial_color.blend(self.ending_color, factor)
 
             for idx in range(len(self.segments)):
                 self.segments[idx].theme = self.theme

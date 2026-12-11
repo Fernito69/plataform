@@ -309,7 +309,7 @@ def _build_init_params(
     text = Text(
         engine=engine,
         position=position + PointF(0.5, 0.5),
-        text_color=color.get_gradient(RGB(255, 255, 255)),
+        text_color=color.blend(RGB(255, 255, 255)),
         scale_factor=1,
         thickness=0.7,
         pulsate_freq=0.5,

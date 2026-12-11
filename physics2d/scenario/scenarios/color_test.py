@@ -270,7 +270,7 @@ b = RGB(0, 0, 255)
 B = RGB(0, 0, 127)
 g = RGB(0, 255, 0)
 G = RGB(0, 127, 0)
-P = R.get_gradient(B)
+P = R.blend(B)
 
 # WINDOWS SYMBOL
 # _bitmap: list[list[RGB | None]] = [

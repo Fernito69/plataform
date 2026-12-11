@@ -63,7 +63,7 @@ class BFG(Weapon):
             # charging up
             _factor = 1 - self.get_life_time_ellapsed_ratio()
             _target = 0.5 * _BFG_READY_LIGHT
-            self.color = _BFG_DEPLETED_LIGHT.get_gradient(_target, _factor)
+            self.color = _BFG_DEPLETED_LIGHT.blend(_target, _factor)
 
         if self.can_shoot() and not self._trigger_pressed:
             self.color = _BFG_READY_LIGHT

@@ -6,7 +6,7 @@ from physics2d.entities.base import PhysicsEntity
 from physics2d.shape.line import Line
 from physics2d.shape.model.shared import LineLifeStep, TransitionType
 from physics2d.shape.particle.base import Particle
-from utils import get_gradient
+from utils import lerp
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -112,7 +112,7 @@ class LineParticle(Particle, Line):
                 if self.ending_color_fade_type == TransitionType.LINEAR_DECREASE
                 else 1 - self.life_time / self._original_life_time
             )
-            self.theme.color = self.initial_color.get_gradient(self.ending_color, factor)
+            self.theme.color = self.initial_color.blend(self.ending_color, factor)
 
     ####################################################
     # TODO: test this with DeathRay, but first FINISH IMPLEMENTING
@@ -145,7 +145,7 @@ class LineParticle(Particle, Line):
                     if self._thickness_at_start is None:
                         self._thickness_at_start = self.thickness
 
-                    self.thickness = get_gradient(
+                    self.thickness = lerp(
                         self._thickness_at_start,
                         step.thickness,
                         factor,

@@ -8,7 +8,7 @@ from model.theme import RGB, Theme
 from physics2d.model.shared import BoundingBox, RenderInfo
 from physics2d.shape.base import Shape
 from physics2d.shape.line import Line
-from utils import distance_from_line_to_point, get_gradient
+from utils import distance_from_line_to_point, lerp
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -160,7 +160,7 @@ class Circunference(Shape):
         if _color_1 == _color_2:
             return
 
-        color = _color_1.get_gradient(
+        color = _color_1.blend(
             _color_2,
             self._get_curr_cycle_multi(self._color_cycling_factor),
         )
@@ -580,7 +580,7 @@ class Circunference(Shape):
                 )
                 ** 2
             )
-            self.x_factor = get_gradient(
+            self.x_factor = lerp(
                 self._initial_x_factor,
                 self._final_x_factor,
                 _factor,
@@ -599,7 +599,7 @@ class Circunference(Shape):
                 )
                 ** 2
             )
-            self.y_factor = get_gradient(
+            self.y_factor = lerp(
                 self._initial_x_factor,
                 self._final_y_factor,
                 _factor,

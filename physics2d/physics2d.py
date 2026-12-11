@@ -255,7 +255,7 @@ class Physics2D(Engine, KeyboardHandler):
                 pos_3,
                 thruster,
                 thruster.player_theme.color,
-                RGB(0, 60, 0).get_gradient(RGB(60, 0, 0), 1 - thruster.fuel),
+                RGB(0, 60, 0).blend(RGB(60, 0, 0), 1 - thruster.fuel),
                 thruster.name,
             ),
         ]

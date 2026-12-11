@@ -271,7 +271,7 @@ class Display:
                     return colored(
                         ch,
                         color=self._message_intensity
-                        * _MESSAGE_LOWER_BORDER_COLOR.get_gradient(
+                        * _MESSAGE_LOWER_BORDER_COLOR.blend(
                             _MESSAGE_UPPER_BORDER_COLOR, _border_intensity
                         ),
                         bg_color=(1 - self._message_intensity)

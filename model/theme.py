@@ -137,15 +137,15 @@ class RGB:
             b=round(weighted_sum_b),
         )
 
-    def get_gradient(
+    def blend(
         self,
         target_color: RGB,
         curr_ratio: float = 0.5,  # default value gives 50/50 mix
         total: float = 1,  # assumes "curr_ratio" it's given in %
     ) -> RGB:
-        from utils import get_gradient
+        from utils import lerp
 
-        return get_gradient(
+        return lerp(
             start_value=self,
             end_value=target_color,
             ratio=curr_ratio,

@@ -97,7 +97,7 @@ class Weapon:
         if not self.can_shoot():
             # charging up
             _factor = self.get_life_time_ellapsed_ratio()
-            self.color = self._original_color.get_gradient(RGB(255, 255, 255), _factor)
+            self.color = self._original_color.blend(RGB(255, 255, 255), _factor)
         else:
             self.color = self._original_color
 

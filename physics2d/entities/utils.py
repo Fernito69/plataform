@@ -176,7 +176,7 @@ def _get_middle_char(
             if with_special_chars
             else colored(
                 _char,
-                bg_color=color_full.get_gradient(
+                bg_color=color_full.blend(
                     color_empty,
                     _middle_bar_portion,
                     _amount_per_bar,
@@ -235,5 +235,5 @@ def apply_status_bar_to_screen(
             data[health_bar.y][x] = colored(
                 title_char,
                 color=_STATUS_BAR_TITLE_COLOR,
-                bg_color=_color.get_gradient(_bg_color),
+                bg_color=_color.blend(_bg_color),
             )

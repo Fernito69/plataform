@@ -306,12 +306,13 @@ class _AddableMultipliable(Protocol):
     def __mul__(self, scalar: float, /) -> Self: ...
 
 
-def get_gradient[T: _AddableMultipliable](
+def lerp[T: _AddableMultipliable](
     start_value: T,
     end_value: T,
-    ratio: float = 0.5,
+    ratio: float,
     total: float = 1,
 ) -> T:
+    """Good ol' linear interpolation"""
     factor = ratio / total
     return start_value * (1 - factor) + end_value * factor
 

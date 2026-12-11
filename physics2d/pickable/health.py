@@ -61,7 +61,7 @@ class HealthPickup(Pickable):
         text = Text(
             engine=engine,
             position=position + PointF(0.5, -0.5),
-            text_color=_HEALTH_COLOR.get_gradient(RGB(255, 255, 255)),
+            text_color=_HEALTH_COLOR.blend(RGB(255, 255, 255)),
             scale_factor=scale_factor,
             thickness=thickness,
             pulsate_freq=0.5,

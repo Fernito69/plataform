@@ -104,7 +104,7 @@ class Crosshair(PhysicsEntity, MouseHandler):
                 RGB(110, 110, 110)
                 if _is_pressing_trigger or not _CROSSHAIR_SHOOTING_THEME.color
                 else _CROSSHAIR_SHOOTING_THEME.color
-            ).get_gradient(_target_color, _factor)
+            ).blend(_target_color, _factor)
             self.theme = Theme(_final_color)
         elif not _is_pressing_trigger:
             self.theme = Theme(_og_color)

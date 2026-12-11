@@ -6,7 +6,7 @@ from physics2d.entities.base import PhysicsEntity
 from physics2d.entities.model.shared import ParticleGenerator
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
-from utils import get_gradient
+from utils import lerp
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -152,7 +152,7 @@ class CircularParticle(Particle, PhysicsEntity):
         # factor changes
         if self._final_x_factor is not None and self._x_elliptical_oscillation_frequency is None:
             self.x_factor = (
-                get_gradient(
+                lerp(
                     self._final_x_factor**0.5,
                     self._initial_x_factor**0.5,
                     _life_time_factor,
@@ -161,7 +161,7 @@ class CircularParticle(Particle, PhysicsEntity):
             )
         if self._final_y_factor is not None and self._y_elliptical_oscillation_frequency is None:
             self.y_factor = (
-                get_gradient(
+                lerp(
                     self._final_y_factor**0.5,
                     self._initial_y_factor**0.5,
                     _life_time_factor,

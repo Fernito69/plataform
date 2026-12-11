@@ -247,7 +247,7 @@ class Line(Shape):
             else 0
         ) ** self._color_gradient_exponent
 
-        color: RGB = (self.theme.color or White()).get_gradient(
+        color: RGB = (self.theme.color or White()).blend(
             self.secondary_theme.color or White(), color_ratio
         )
 

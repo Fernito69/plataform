@@ -300,7 +300,7 @@ class PlayerBlob(PhysicsEntity, Player):
                 255 - random() * (40 * _factor),
                 255 - random() * 220 * (1 - _factor),
                 (1 - random()) * 20,
-            ).get_gradient(
+            ).blend(
                 RGB(
                     140,
                     140,

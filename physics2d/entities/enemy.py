@@ -128,7 +128,7 @@ class Enemy(PhysicsEntity):
             self.secondary_theme.color
             if self.secondary_theme and self.secondary_theme.color
             else _damage_color
-        ).get_gradient(
+        ).blend(
             self._initial_theme.color,
             _factor,
         )
@@ -223,7 +223,7 @@ class Enemy(PhysicsEntity):
         if _color_1 == _color_2:
             return
 
-        color = _color_1.get_gradient(
+        color = _color_1.blend(
             _color_2,
             abs(math.sin(self._engine.scenario.now() / self._color_cycling_factor)),
         )
@@ -309,7 +309,7 @@ class Enemy(PhysicsEntity):
                 255 - random() * (40 * _factor),
                 255 - random() * 220 * (1 - _factor),
                 (1 - random()) * 20,
-            ).get_gradient(
+            ).blend(
                 RGB(
                     140,
                     140,

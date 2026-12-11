@@ -5,7 +5,7 @@ from model.theme import RGB, Theme
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
 from physics2d.shape.text import Text
-from utils import get_gradient
+from utils import lerp
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -118,32 +118,30 @@ class TextParticle(Text, Particle):
 
         if self.ending_color and self.theme.color:
             if self.initial_color.opacity != 1 or self.ending_color.opacity != 1:
-                target_opacity = get_gradient(
+                target_opacity = lerp(
                     self.initial_color.opacity,
                     self.ending_color.opacity,
                     elapsed_factor,
                 )
                 self.theme.color = (
                     self.initial_color.copy(opacity=1)
-                    .get_gradient(self.ending_color.copy(opacity=1), elapsed_factor)
+                    .blend(self.ending_color.copy(opacity=1), elapsed_factor)
                     .copy(opacity=target_opacity)
                 )
             else:
-                self.theme.color = self.initial_color.get_gradient(
-                    self.ending_color, elapsed_factor
-                )
+                self.theme.color = self.initial_color.blend(self.ending_color, elapsed_factor)
 
         if self.final_scale_factor is not None:
             exponent = 0.5 if self.size_change_type == TransitionType.EXPONENTIAL else 1
             factor = elapsed_factor**exponent
-            self.scale_factor = get_gradient(
+            self.scale_factor = lerp(
                 self.initial_scale_factor,
                 self.final_scale_factor,
                 factor,
             )
 
         if self.final_thickness is not None:
-            self.thickness = get_gradient(
+            self.thickness = lerp(
                 self.initial_thickness,
                 self.final_thickness,
                 elapsed_factor,
