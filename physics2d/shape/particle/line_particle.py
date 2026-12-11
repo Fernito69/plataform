@@ -6,6 +6,7 @@ from physics2d.entities.base import PhysicsEntity
 from physics2d.shape.line import Line
 from physics2d.shape.model.shared import LineLifeStep, TransitionType
 from physics2d.shape.particle.base import Particle
+from utils import get_gradient
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -144,8 +145,10 @@ class LineParticle(Particle, Line):
                     if self._thickness_at_start is None:
                         self._thickness_at_start = self.thickness
 
-                    self.thickness = (
-                        factor * step.thickness + (1 - factor) * self._thickness_at_start
+                    self.thickness = get_gradient(
+                        self._thickness_at_start,
+                        step.thickness,
+                        factor,
                     )
 
                     if tick_relative_to_step == step_length:

@@ -5,6 +5,7 @@ from model.theme import RGB, Theme
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
 from physics2d.shape.text import Text
+from utils import get_gradient
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -111,15 +112,16 @@ class TextParticle(Text, Particle):
             return
 
         elapsed_factor = 1 - (self.life_time / self._original_life_time)
-        remaining_factor = 1 - elapsed_factor
+        # remaining_factor = 1 - elapsed_factor
 
         self.life_time -= 1
 
         if self.ending_color and self.theme.color:
             if self.initial_color.opacity != 1 or self.ending_color.opacity != 1:
-                target_opacity = (
-                    self.initial_color.opacity * remaining_factor
-                    + self.ending_color.opacity * elapsed_factor
+                target_opacity = get_gradient(
+                    self.initial_color.opacity,
+                    self.ending_color.opacity,
+                    elapsed_factor,
                 )
                 self.theme.color = (
                     self.initial_color.copy(opacity=1)
@@ -134,11 +136,15 @@ class TextParticle(Text, Particle):
         if self.final_scale_factor is not None:
             exponent = 0.5 if self.size_change_type == TransitionType.EXPONENTIAL else 1
             factor = elapsed_factor**exponent
-            self.scale_factor = (
-                self.initial_scale_factor * (1 - factor) + self.final_scale_factor * factor
+            self.scale_factor = get_gradient(
+                self.initial_scale_factor,
+                self.final_scale_factor,
+                factor,
             )
 
         if self.final_thickness is not None:
-            self.thickness = (
-                self.initial_thickness * remaining_factor + self.final_thickness * elapsed_factor
+            self.thickness = get_gradient(
+                self.initial_thickness,
+                self.final_thickness,
+                elapsed_factor,
             )

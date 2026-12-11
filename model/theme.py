@@ -143,8 +143,14 @@ class RGB:
         curr_ratio: float = 0.5,  # default value gives 50/50 mix
         total: float = 1,  # assumes "curr_ratio" it's given in %
     ) -> RGB:
-        _factor = curr_ratio / total
-        return (1 - _factor) * self + _factor * target_color
+        from utils import get_gradient
+
+        return get_gradient(
+            start_value=self,
+            end_value=target_color,
+            ratio=curr_ratio,
+            total=total,
+        )
 
     def __str__(self):
         return f"rgb({self.r}, {self.g}, {self.b})"

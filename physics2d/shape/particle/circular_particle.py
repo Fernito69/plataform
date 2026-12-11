@@ -6,6 +6,7 @@ from physics2d.entities.base import PhysicsEntity
 from physics2d.entities.model.shared import ParticleGenerator
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
+from utils import get_gradient
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -125,21 +126,6 @@ class CircularParticle(Particle, PhysicsEntity):
             angle=angle,
         )
 
-        # self.x_factor = 1 / x_stretching_factor**2
-        # self.y_factor = 1 / y_stretching_factor**2
-        # self._initial_x_factor = self.x_factor
-        # self._initial_y_factor = self.y_factor
-        # self._final_x_factor = (
-        #     1 / (final_x_stretching_factor or ALMOST_ZERO) ** 2
-        #     if final_x_stretching_factor is not None
-        #     else None
-        # )
-        # self._final_y_factor = (
-        #     1 / (final_y_stretching_factor or ALMOST_ZERO) ** 2
-        #     if final_y_stretching_factor is not None
-        #     else None
-        # )
-
     def _handle_life_time(self) -> None:
         # basic stuff
         if self.life_time is None or self._original_life_time is None:
@@ -166,16 +152,22 @@ class CircularParticle(Particle, PhysicsEntity):
         # factor changes
         if self._final_x_factor is not None and self._x_elliptical_oscillation_frequency is None:
             self.x_factor = (
-                self._initial_x_factor**0.5 * _life_time_factor
-                + self._final_x_factor**0.5 * (1 - _life_time_factor)
-            ) ** 2
+                get_gradient(
+                    self._final_x_factor**0.5,
+                    self._initial_x_factor**0.5,
+                    _life_time_factor,
+                )
+                ** 2
+            )
         if self._final_y_factor is not None and self._y_elliptical_oscillation_frequency is None:
-            # _f = _life_time_factor**0.1
-            # self.y_factor = self._initial_y_factor * _f + self._final_y_factor * (1 - _f)
             self.y_factor = (
-                self._initial_y_factor**0.5 * _life_time_factor
-                + self._final_y_factor**0.5 * (1 - _life_time_factor)
-            ) ** 2
+                get_gradient(
+                    self._final_y_factor**0.5,
+                    self._initial_y_factor**0.5,
+                    _life_time_factor,
+                )
+                ** 2
+            )
 
         # color changes
         if (

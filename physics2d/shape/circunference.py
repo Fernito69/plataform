@@ -8,9 +8,7 @@ from model.theme import RGB, Theme
 from physics2d.model.shared import BoundingBox, RenderInfo
 from physics2d.shape.base import Shape
 from physics2d.shape.line import Line
-from utils import (
-    distance_from_line_to_point,
-)
+from utils import distance_from_line_to_point, get_gradient
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -164,7 +162,7 @@ class Circunference(Shape):
 
         color = _color_1.get_gradient(
             _color_2,
-            abs(math.sin(self._engine.scenario.now() / self._color_cycling_factor)),
+            self._get_curr_cycle_multi(self._color_cycling_factor),
         )
         self.theme.color = color
 
@@ -175,13 +173,14 @@ class Circunference(Shape):
         ):
             return
 
-        new_exponent = self._initial_color_gradient_exponent - (
-            self._initial_color_gradient_exponent - self._color_gradient_exponent_end
-        ) * abs(
-            math.sin(self._engine.scenario.now() / self._color_gradient_exponent_cycling_factor)
-        )
+        new_exponent = self._initial_color_gradient_exponent - self._get_curr_cycle_multi(
+            self._color_gradient_exponent_cycling_factor
+        ) * (self._initial_color_gradient_exponent - self._color_gradient_exponent_end)
 
         self._color_gradient_exponent = new_exponent
+
+    def _get_curr_cycle_multi(self, cycling_factor: float) -> float:
+        return abs(math.sin(self._engine.scenario.now() / cycling_factor))
 
     def _move_by(self, vector: VectorF) -> None:
         self.center += vector
@@ -581,8 +580,12 @@ class Circunference(Shape):
                 )
                 ** 2
             )
+            self.x_factor = get_gradient(
+                self._initial_x_factor,
+                self._final_x_factor,
+                _factor,
+            )
 
-            self.x_factor = self._final_x_factor * _factor + self._initial_x_factor * (1 - _factor)
         if (
             self._final_y_factor is not None
             and self._y_elliptical_oscillation_frequency is not None
@@ -596,7 +599,10 @@ class Circunference(Shape):
                 )
                 ** 2
             )
-
-            self.y_factor = self._final_y_factor * _factor + self._initial_y_factor * (1 - _factor)
+            self.y_factor = get_gradient(
+                self._initial_x_factor,
+                self._final_y_factor,
+                _factor,
+            )
 
         self._ellipticallity_counter += 1

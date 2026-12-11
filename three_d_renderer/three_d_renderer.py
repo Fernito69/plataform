@@ -38,6 +38,7 @@ class ThreeDeeRenderer(Engine):
     # physics params
     curr_player_speed = PLAYER_3D_MOVING_SPEED_FACTOR
     visibility_threshold: int
+    # TODO: this is wrongly named
     fov: float
 
     # TODO: this is a temporary hack
@@ -78,7 +79,7 @@ class ThreeDeeRenderer(Engine):
             spec_position=player.position if player else PointF(0, 0, 0),
             spec_angle=player.angle if player else VectorF(0, 0, 0),
             curr_resolution=self._display.get_resolution(),
-            fov=self.fov,
+            distance_to_spec=self.fov,
             pixel_aspect_ratio=PIXEL_ASPECT_RATIO,
         )
 

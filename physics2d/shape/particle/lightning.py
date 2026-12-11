@@ -8,7 +8,7 @@ from physics2d.model.shared import BoundingBox, RenderInfo
 from physics2d.shape.line import Line
 from physics2d.shape.model.shared import TransitionType
 from physics2d.shape.particle.base import Particle
-from utils import get_normal_unit_vector_from_line, random_offset
+from utils import get_gradient, get_normal_unit_vector_from_line, random_offset
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -179,7 +179,11 @@ class Lightning(Particle, Line):
             if not self.final_thickness or self.final_thickness > self.thickness:
                 return self.thickness
             _factor = idx / (len(self.segments) or 1)
-            return (1 - _factor) * self.thickness + _factor * self.final_thickness
+            return get_gradient(
+                self.thickness,
+                self.final_thickness,
+                _factor,
+            )
 
         starting_segment = Line(
             points=(segment_points[0], self.points[0]),

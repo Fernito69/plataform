@@ -3,7 +3,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 from random import random
-from typing import Any
+from typing import Any, Protocol, Self
 
 from constants import PI
 from model.base import DistVector3D, PointF, ScreenPos, Slope, VectorF
@@ -92,9 +92,9 @@ def has_bg_color(text: str, black_is_not_condidered_bg: bool = True) -> bool:
     )
 
 
-##################################
-"""  POINT/VECTOR ARITMETIC  """
-##################################
+###############################################
+"""  POINT/VECTOR ARITMETIC AND OTHER MATH  """
+###############################################
 
 
 # Deprecate in favor of abs(VectorF)
@@ -300,6 +300,22 @@ def get_line_equations(point1: PointF, point2: PointF) -> GetLineEquationRespons
     return GetLineEquationResponse(get_y, get_x, m)
 
 
+class _AddableMultipliable(Protocol):
+    # black magic! 👻
+    def __add__(self, other: Self, /) -> Self: ...
+    def __mul__(self, scalar: float, /) -> Self: ...
+
+
+def get_gradient[T: _AddableMultipliable](
+    start_value: T,
+    end_value: T,
+    ratio: float = 0.5,
+    total: float = 1,
+) -> T:
+    factor = ratio / total
+    return start_value * (1 - factor) + end_value * factor
+
+
 ##################################
 """  3D PROJECTION  """
 ##################################
@@ -310,7 +326,7 @@ def project_3d_into_2d(
     curr_resolution: ScreenPos,
     spec_angle: VectorF = VectorF(0, 0, 0),
     spec_position: PointF = PointF(0, 0, 0),
-    fov: float = DEFAULT_DISTANCE_TO_SPEC,
+    distance_to_spec: float = DEFAULT_DISTANCE_TO_SPEC,
     pixel_aspect_ratio: float = 1,
 ) -> PointF | None:
     X_RES, Y_RES = curr_resolution
@@ -320,8 +336,9 @@ def project_3d_into_2d(
     if y <= 0:
         return
 
-    x_pos = (x * fov / y) + (X_RES / 2)
-    y_pos = ((z * fov / y) + (Y_RES / 2)) / pixel_aspect_ratio
+    fov_y = distance_to_spec / y
+    x_pos = (x * fov_y) + (X_RES / 2)
+    y_pos = ((z * fov_y) + (Y_RES / 2)) / pixel_aspect_ratio
 
     return PointF(x_pos, y_pos)
 
