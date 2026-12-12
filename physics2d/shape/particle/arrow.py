@@ -58,7 +58,7 @@ class Arrow(Shape):
         return [info for shape in self._generate_shapes() for info in shape.get_render_info()]
 
     def _apply_movement(self) -> None:
-        if not any(a != 0 for a in self.velocity):
+        if not any(v != 0 for v in self.velocity):
             return
 
         self.position += self.velocity
@@ -96,31 +96,23 @@ class Arrow(Shape):
     def _generate_shapes(self) -> list["Shape"]:
         shapes: list["Shape"] = []
 
-        shapes += self._vertices_to_lines(_arrow_vertex_compendium[self._type])
-
-        return shapes
-
-    def _vertices_to_lines(
-        self,
-        list_of_vertices: list[list[PointF]],
-    ) -> list["Shape"]:
-        shapes: list["Shape"] = []
-
-        for char_vertices in list_of_vertices:
-            shapes += [
-                self._generate_traces((vertex, char_vertices[vertex_idx + 1]))
-                for vertex_idx, vertex in enumerate(char_vertices[:-1])
-            ]
+        for char_vertices in _arrow_vertex_compendium[self._type]:
+            shapes.extend(
+                [
+                    self._generate_traces((vertex, char_vertices[vertex_idx + 1]))
+                    for vertex_idx, vertex in enumerate(char_vertices[:-1])
+                ]
+            )
         return shapes
 
     def _generate_traces(
         self,
         points: tuple[PointF, PointF],
     ) -> "Shape":
-        _char_position_offset = ARROW_SIZE * self.scale_factor
-        _char_initial_position = self.position + PointF(x=_char_position_offset, y=0)
-        point1 = _char_initial_position + self.scale_factor * points[0]
-        point2 = _char_initial_position + self.scale_factor * points[1]
+        _position_offset = ARROW_SIZE * self.scale_factor
+        _initial_position = self.position + PointF(x=_position_offset, y=0)
+        point1 = _initial_position + self.scale_factor * points[0]
+        point2 = _initial_position + self.scale_factor * points[1]
 
         if self.angle:
             point1 = point1.rotate_2d(self.angle, self.position)
