@@ -521,6 +521,14 @@ class Circunference(Shape):
                     )
 
                     self.velocity = new_velocity
+
+                    # Safeguard for it to not get stuck
+                    _v = self.center + new_velocity - colliding_shape.center
+                    if abs(_v) <= self.radius + colliding_shape.radius:
+                        # move away from object
+                        # TODO: hacky, do well
+                        self.velocity += 0.1 * _v
+
                     return True
         """
         # CASE: Line x Ball
