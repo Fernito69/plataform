@@ -94,7 +94,7 @@ class Rectangle(Line):
     def _move_by(self, vector: VectorF) -> None:
         self.vertices = (self.vertices[0] + vector, self.vertices[1] + vector)
 
-    def _rotate(self) -> None:
+    def rotate(self) -> None:
         pass
 
     def do_your_thing(self) -> None:

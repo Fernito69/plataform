@@ -15,6 +15,7 @@ type ArrowType = Literal["regular", "cool"]
 
 class Arrow(Shape):
     _type: ArrowType
+    shapes: list[Shape]
 
     def __init__(
         self,
@@ -53,6 +54,7 @@ class Arrow(Shape):
         self.velocity = initial_velocity
         self.pulsate_freq = pulsate_freq
         self.pulsate_amplitude = pulsate_amplitude
+        self.shapes = []
 
     def get_render_info(self) -> list[RenderInfo]:
         return [info for shape in self._generate_shapes() for info in shape.get_render_info()]
@@ -64,15 +66,30 @@ class Arrow(Shape):
         self.position += self.velocity
         self._update_center_of_mass()
 
-    def _rotate(self) -> None:
+    def rotate(self) -> None:
         if not self.angular_velocity:
             return
 
-        self.angle = (self.angle + self.angular_velocity) % (2 * PI)
+        self.set_angle(self.angle + self.angular_velocity)
+
+    def set_angle(self, angle: float) -> None:
+        self.angle = angle % (2 * PI)
+
+        for line in [s for s in self.shapes if isinstance(s, Line)]:
+            if line.angle == self.angle:
+                return
+            line.rotate_by_angle(
+                self.angle,
+                self.position,
+                additive=False,
+            )
 
     def do_your_thing(self) -> None:
         self._apply_movement()
-        self._rotate()
+        self.rotate()
+
+        for shape in self.shapes:
+            shape.do_your_thing()
 
     def get_bounding_box(self) -> BoundingBox | None:
         # TODO: fix this!
@@ -94,18 +111,19 @@ class Arrow(Shape):
         )
 
     def _generate_shapes(self) -> list["Shape"]:
-        shapes: list["Shape"] = []
+        if len(self.shapes):
+            return self.shapes
 
         for char_vertices in _arrow_vertex_compendium[self._type]:
-            shapes.extend(
+            self.shapes.extend(
                 [
-                    self._generate_traces((vertex, char_vertices[vertex_idx + 1]))
+                    self._generate_trace((vertex, char_vertices[vertex_idx + 1]))
                     for vertex_idx, vertex in enumerate(char_vertices[:-1])
                 ]
             )
-        return shapes
+        return self.shapes
 
-    def _generate_traces(
+    def _generate_trace(
         self,
         points: tuple[PointF, PointF],
     ) -> "Shape":

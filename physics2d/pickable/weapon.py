@@ -325,7 +325,7 @@ def _build_init_params(
         "size": size,
         "position": position,
         "particle_generator": _weapon_pickup_flame(color),
-        "extra_shapes": text.generate_shapes(letter),
+        "extra_shapes": text.generate(letter),
         "pickup_message": pickup_message,
         "pickup_message_color": color,
     }

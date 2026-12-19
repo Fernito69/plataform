@@ -37,7 +37,7 @@ class GetProjectilesInRangeRes:
     distance: float
 
 
-_ARROW_COLOR = RGB(255, 255, 150)
+_ARROW_COLOR = RGB(255, 255, 150, opacity=1)
 
 
 class Scenario:
@@ -153,16 +153,21 @@ class Scenario:
 
     def _build_objective_arrow(self) -> Arrow:
         direction_to_objective: VectorF = self._get_direction_to_objective()
-        
+        res = self.engine.get_resolution()
+        _MIDDLE_OF_SCREEN = 0.5 * PointF(*res)
+        _LOWER_RIGHT_CORNER = PointF(res.x - 16, 16)
+        _LOWER_LEFT_CORNER = PointF(16, 16)
+
         return Arrow(
             engine=self.engine,
             color=_ARROW_COLOR,
-            position=0.5 * PointF(*self.engine.get_resolution()),
+            position=_LOWER_LEFT_CORNER,
+            # position=_MIDDLE_OF_SCREEN,
             angle=direction_to_objective.get_angle(),
             scale_factor=1,
             thickness=1.5,
-            pulsate_amplitude=2,
-            pulsate_freq=0.5,
+            pulsate_amplitude=0.1,
+            pulsate_freq=0.2,
         )
 
     def _ensure_objective_arrow(self) -> None:
@@ -183,7 +188,10 @@ class Scenario:
             if isinstance(self.curr_objective, PointF)
             else PointF(0, 0)
         )
-        p2 = self.engine.get_screen_center()
+
+        p2 = (
+            (self.engine.screen_corner + PointF(16, 16)) if self.objective_arrow else p1
+        )  # TODO: fix stupid ternary
         return (p1 - p2).as_vector()
 
     def _hide_objective_arrow(self) -> None:
@@ -202,7 +210,7 @@ class Scenario:
         if not self.objective_arrow:
             raise
 
-        self.objective_arrow.angle = self._get_direction_to_objective().get_angle()
+        self.objective_arrow.set_angle(self._get_direction_to_objective().get_angle())
         self.objective_arrow.do_your_thing()
 
     def _init_player(

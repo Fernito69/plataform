@@ -142,7 +142,7 @@ class Shape:
         raise NotImplementedError(f"{cls.name or 'Shape'} must have a _calc_center_of_mass method")
 
     @abstractmethod
-    def _rotate(cls) -> None:
+    def rotate(cls) -> None:
         # Each entity should do its thing
         raise NotImplementedError(f"{cls.name or 'Shape'} must have a _rotate method")
 

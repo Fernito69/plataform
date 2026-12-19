@@ -189,7 +189,7 @@ class Circunference(Shape):
         self._apply_gravity()
         self._float_around()
         self._apply_collisions()
-        self._rotate()
+        self.rotate()
         self._handle_ellipticallity()
 
         if not any(a != 0 for a in self.velocity):
@@ -459,7 +459,7 @@ class Circunference(Shape):
 
         return piece_info
 
-    def _rotate(self) -> None:
+    def rotate(self) -> None:
         if self.angular_velocity == 0:
             return
         self.angle = (self.angle + self.angular_velocity) % (2 * PI)

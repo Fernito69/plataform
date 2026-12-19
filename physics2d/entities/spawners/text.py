@@ -79,5 +79,5 @@ def wave_started_text(
         final_scale_factor=1 if subtitle else 1.5,
         initial_color=RGB(255, 0, 0),
         ending_color=RGB(0, 0, 255, opacity=0),
-        life_time=75,
+        life_time=125,
     )

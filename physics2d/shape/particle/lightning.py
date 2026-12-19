@@ -114,7 +114,7 @@ class Lightning(Particle, Line):
 
     def _apply_movement(self) -> None:
         self._gen_lightning()
-        self._rotate()
+        self.rotate()
 
         if not self.moves:
             return
@@ -147,10 +147,10 @@ class Lightning(Particle, Line):
 
         self._update_center_of_mass()
 
-    def _rotate(self) -> None:
+    def rotate(self) -> None:
         # TODO: why does this not work?
         for idx, _ in enumerate(self.segments):
-            self.segments[idx]._rotate(self.points[0])
+            self.segments[idx].rotate(self.points[0])
 
     # TODO: create recursive random branching
     def _gen_lightning(self) -> None:

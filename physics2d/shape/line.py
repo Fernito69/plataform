@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 class Line(Shape):
     points: tuple[PointF, PointF]
+    _original_points: tuple[PointF, PointF]
     thickness: float
 
     _pulsate_freq: float
@@ -50,6 +51,7 @@ class Line(Shape):
         name: str = "Line",
     ):
         self.points = points
+        self._original_points = points
         self.thickness = thickness
         self.density = density
         self.volume = abs(points[0] - points[1]) * thickness
@@ -173,12 +175,30 @@ class Line(Shape):
     def get_distance_to_point(self, point: PointF) -> float:
         return distance_from_line_to_point(self.points, point).distance
 
-    def _rotate(self, axis: PointF | None = None) -> None:
+    def rotate_by_angle(
+        self,
+        new_angle: float,
+        axis: PointF | None = None,
+        additive: bool = True,
+    ) -> None:
         _axis = axis or self.center_of_mass
+
+        point1 = self.points[0] if additive else self._original_points[0]
+        point2 = self.points[1] if additive else self._original_points[1]
+
+        self.points = (
+            point1.rotate_2d(new_angle, _axis),
+            point2.rotate_2d(new_angle, _axis),
+        )
+        self.angle = new_angle
+
+    def rotate(self, axis: PointF | None = None) -> None:
         new_angle = 0
 
         if self.angular_velocity != 0:
-            distance_from_center_to_farthest_point = abs(_axis - self.points[0])
+            distance_from_center_to_farthest_point = abs(
+                (axis or self.center_of_mass) - self.points[0]
+            )
             new_angle = self.angular_velocity / (
                 distance_from_center_to_farthest_point or ALMOST_ZERO
             )
@@ -186,13 +206,10 @@ class Line(Shape):
         if not new_angle:
             return
 
-        new_angle = math.radians(new_angle)
-
-        self.points = (
-            self.points[0].rotate_2d(new_angle, _axis),
-            self.points[1].rotate_2d(new_angle, _axis),
+        self.rotate_by_angle(
+            new_angle=math.radians(new_angle),  # TODO: this transformation is wrong!
+            axis=axis,
         )
-        self.angle = new_angle
 
     def get_slope(self) -> Slope:
         return get_slope(*self.points)
@@ -258,7 +275,7 @@ class Line(Shape):
 
     def _apply_movement(self) -> None:
         self._float_around()
-        self._rotate()
+        self.rotate()
         self._pulsate()
 
         if not any(a != 0 for a in self.velocity):

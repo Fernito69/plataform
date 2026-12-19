@@ -12,6 +12,8 @@ if TYPE_CHECKING:
 
 
 class Text(Shape):
+    shapes: list[Shape]
+
     def __init__(
         self,
         engine: "Physics2D",
@@ -52,6 +54,7 @@ class Text(Shape):
         self.velocity = initial_velocity
         self.pulsate_freq = pulsate_freq
         self.pulsate_amplitude = pulsate_amplitude
+        self.shapes = []
 
     def _get_char_height(self) -> float:
         is_lowercase = self.text == self.text.lower()
@@ -60,11 +63,7 @@ class Text(Shape):
         )
 
     def get_render_info(self) -> list[RenderInfo]:
-        return [
-            info
-            for shape in self.generate_shapes(text=self.text)
-            for info in shape.get_render_info()
-        ]
+        return [info for shape in self.generate(text=self.text) for info in shape.get_render_info()]
 
     def _apply_movement(self) -> None:
         if not any(a != 0 for a in self.velocity):
@@ -73,7 +72,7 @@ class Text(Shape):
         self.position += self.velocity
         self._update_center_of_mass()
 
-    def _rotate(self) -> None:
+    def rotate(self) -> None:
         if not self.angular_velocity:
             return
 
@@ -81,7 +80,10 @@ class Text(Shape):
 
     def do_your_thing(self) -> None:
         self._apply_movement()
-        self._rotate()
+        self.rotate()
+
+        for shape in self.shapes:
+            shape.do_your_thing()
 
     def get_bounding_box(self) -> BoundingBox | None:
         # TODO: fix this!
@@ -113,18 +115,18 @@ class Text(Shape):
     def _get_char_width(self) -> float:
         return CHAR_WIDTH * self.scale_factor
 
-    def generate_shapes(
+    def generate(
         self,
-        text: str,
+        text: str = "",
         offset_by_char_height: bool = True,
         extra_offset: PointF = PointF(0, 0),
     ) -> list["Shape"]:
-        shapes: list["Shape"] = []
-        self.text = text
+        self.text = text or self.text
+        self.shapes = []
 
-        for char_idx, char in enumerate(text):
+        for char_idx, char in enumerate(self.text):
             if _char_vertex_compendium.get(char, None) is not None:
-                shapes.extend(
+                self.shapes.extend(
                     self._vertices_to_lines(
                         _char_vertex_compendium[char],
                         char_idx,
@@ -133,7 +135,7 @@ class Text(Shape):
                     )
                 )
 
-        return shapes
+        return self.shapes
 
     def _vertices_to_lines(
         self,
