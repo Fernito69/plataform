@@ -31,6 +31,7 @@ class LightningGun(Weapon):
                 _END_COLOR,
                 _DAMAGE,
                 _DAMAGE_RANGE,
+                num_tendrils=4,
             ),
             weapon_radius=1.3,
             x_factor=1,

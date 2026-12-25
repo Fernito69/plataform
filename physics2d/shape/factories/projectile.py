@@ -88,22 +88,28 @@ def _lightning_bolts(
             )
         ]
         if target_projectiles:
-            possible_victims += [
-                r.projectile
-                for r in engine.scenario.get_projectiles_in_range(
-                    max_range=damage_range,
-                    subject=source,
-                    calc_distance_to_border=True,
-                )
-            ]
+            possible_victims.extend(
+                [
+                    r.projectile
+                    for r in engine.scenario.get_projectiles_in_range(
+                        max_range=damage_range,
+                        subject=source,
+                        calc_distance_to_border=True,
+                    )
+                ]
+            )
 
-    # Otherwise too messy!
-    num_tendrils = min(num_tendrils, len(possible_victims) or 1) if damage else num_tendrils
-    for index in range(num_tendrils):
-        _size = possible_victims[index].size / 2 if len(possible_victims) > index else 1
+    _range = range(len(possible_victims) or num_tendrils)
+
+    for index in _range:
+        index = index % len(possible_victims) if len(possible_victims) else index
+        engine._display.debug_log(f"INDEX = {index}")
+        # _size = possible_victims[index].size / 2 if len(possible_victims) > index else 1
+        _victim = possible_victims[index] if len(possible_victims) else None
+        _size = _victim.size / 2 if _victim else 1
         _end_point: PointF = (
-            possible_victims[index].center + VectorF.random_offset_vector(_size)
-            if len(possible_victims) > index
+            _victim.center + VectorF.random_offset_vector(_size)
+            if _victim
             else source.center + VectorF.random_offset_vector(default_tendril_length)
         )
         l1 = Lightning(
@@ -119,11 +125,11 @@ def _lightning_bolts(
             thickness=1,
             final_thickness=0.001,
             render_behind_player=True,
-            target=possible_victims[index] if len(possible_victims) > index else None,
+            target=_victim,
         )
         pieces.append(l1)
 
-        if damage and len(possible_victims) > index:
+        if damage and len(possible_victims):
             from physics2d.entities.enemy import Enemy
 
             # TODO: is it right that the particle gen takes care of this?
