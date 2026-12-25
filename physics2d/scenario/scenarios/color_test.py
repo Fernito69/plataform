@@ -20,6 +20,7 @@ from physics2d.pickable.weapon import (
 from physics2d.scenario.scenario import Scenario
 from physics2d.shape.base import Shape
 from physics2d.shape.bitmap import Bitmap
+from utils import random_offset
 
 if TYPE_CHECKING:
     from physics2d.physics2d import Physics2D
@@ -32,6 +33,25 @@ def color_test(
     engine: "Physics2D",
     background_gen: BackgroundGenerator,
 ) -> Scenario:
+
+    def _enemy(
+        color: RGB,
+        secondary_color: RGB,
+        x: float,
+    ) -> Enemy:
+        return Enemy(
+            engine=engine,
+            size=36,
+            health=1500 + random_offset() * 500,
+            name=f"MidEnemy",
+            position=PointF(x, 0),
+            theme=Theme(color),
+            secondary_theme=Theme(secondary_color),
+            x_stretching_factor=1.7,
+            initial_angular_velocity=0.005 * (1 + random_offset()),
+            show_health=True,
+        )
+
     enemies: list[Enemy] = [
         Enemy(
             engine=engine,
@@ -61,17 +81,20 @@ def color_test(
         #         RGB(50, 255, 50, opacity=0.5),
         #     ),
         # ),
-        Enemy(
-            engine=engine,
-            size=36,
-            health=1500,
-            name="MidEnemy",
-            position=PointF(180, 0),
-            theme=Theme(RGB(255, 255, 255, opacity=1)),
-            secondary_theme=Theme(RGB(70, 0, 10, opacity=0.1)),
-            x_stretching_factor=1.7,
-            initial_angular_velocity=0.005,
-            show_health=True,
+        _enemy(
+            color=RGB(255, 255, 255, opacity=1),
+            secondary_color=RGB(70, 0, 10, opacity=0.1),
+            x=180,
+        ),
+        _enemy(
+            color=RGB(50, 255, 0, opacity=1),
+            secondary_color=RGB(90, 50, 0, opacity=0.01),
+            x=240,
+        ),
+        _enemy(
+            color=RGB(37, 35, 30, opacity=1),
+            secondary_color=RGB(180, 0, 190, opacity=0.01),
+            x=300,
         ),
         ###
         # Enemy(
